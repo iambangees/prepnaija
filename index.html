@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PrepNaija — JAMB practice, daily quiz & mock exams</title>
+<meta name="description" content="Original practice questions in JAMB style — daily quiz, subject practice with explanations, timed mock exams with projected UTME score. Not official JAMB past papers.">
+<meta name="theme-color" content="#0b3d2e">
+<meta property="og:title" content="PrepNaija — JAMB practice that actually teaches">
+<meta property="og:description" content="Daily quiz, subject practice with explanations, timed mocks with projected UTME score /400. Original JAMB-style questions.">
+<meta property="og:image" content="banner.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --green:#0b3d2e; --green2:#0f5132; --gold:#f2b705; --gold2:#d99e06;
+    --bg:#f7f5ee; --card:#ffffff; --ink:#17231d; --muted:#5c6b62;
+    --line:#e3ded0; --good:#177245; --goodbg:#e2f4e8; --bad:#b3261e; --badbg:#fdecea;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:17px; line-height:1.45;}
+  header{background:linear-gradient(135deg,var(--green),var(--green2)); color:#fff;
+    padding:18px 16px 20px; position:relative;}
+  header h1{margin:0; font-size:30px; letter-spacing:.2px;}
+  header h1 .naija{color:var(--gold);}
+  header p{margin:4px 0 0; color:#cfe6d8; font-size:15px;}
+  #menuBtn{position:absolute; top:14px; right:14px; width:44px; height:44px;
+    border:0; border-radius:12px; background:rgba(255,255,255,.14); color:#fff;
+    font-size:22px; cursor:pointer;}
+  main{max-width:640px; margin:0 auto; padding:16px 14px 40px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(20,40,30,.06);}
+  .card h2{margin:0 0 6px; font-size:20px;}
+  .card h3{margin:0 0 6px; font-size:17px;}
+  .muted{color:var(--muted); font-size:14.5px;}
+  .btn{display:inline-block; border:0; border-radius:12px; padding:13px 18px;
+    font-size:16.5px; font-weight:700; cursor:pointer; text-align:center;
+    background:var(--green2); color:#fff; width:100%;}
+  .btn.gold{background:var(--gold); color:#3a2c00;}
+  .btn.ghost{background:#eef2ec; color:var(--green);}
+  .btn:disabled{opacity:.55; cursor:default;}
+  .btn + .btn{margin-top:10px;}
+  .row{display:flex; gap:10px;}
+  .row .btn{flex:1;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .chip{border:1.5px solid var(--line); background:#fff; border-radius:999px;
+    padding:8px 14px; font-size:15px; cursor:pointer; font-weight:600;}
+  .chip.sel{background:var(--green); color:#fff; border-color:var(--green);}
+  .subjectGrid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .subjectCard{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 14px; cursor:pointer; text-align:left; font:inherit; color:inherit;}
+  .subjectCard .icon{font-size:30px;}
+  .subjectCard .name{font-weight:800; font-size:17px; margin-top:6px;}
+  .subjectCard .meta{color:var(--muted); font-size:13.5px; margin-top:2px;}
+  .streakBar{display:flex; align-items:center; gap:10px; font-weight:700;}
+  .streakBar .flame{font-size:24px;}
+  .progressWrap{background:#e8e4d5; border-radius:999px; height:10px; overflow:hidden; margin:10px 0;}
+  .progressBar{background:var(--gold); height:100%; width:0; transition:width .25s;}
+  .qMeta{display:flex; justify-content:space-between; color:var(--muted); font-size:14px; font-weight:600;}
+  .passage{background:#fbf7e8; border:1px solid #eadfae; border-radius:12px;
+    padding:12px 14px; margin:12px 0; font-size:16px; white-space:pre-line;}
+  .qText{font-size:19px; font-weight:650; margin:12px 0 14px; white-space:pre-line;}
+  .opt{display:block; width:100%; text-align:left; font:inherit; background:#fff;
+    border:2px solid var(--line); border-radius:12px; padding:13px 14px; margin-bottom:10px;
+    cursor:pointer; font-size:16.5px;}
+  .opt .letter{font-weight:800; color:var(--green2); margin-right:8px;}
+  .opt.sel{border-color:var(--green2); background:#eef6f0;}
+  .opt.right{border-color:var(--good); background:var(--goodbg);}
+  .opt.wrong{border-color:var(--bad); background:var(--badbg);}
+  .opt:disabled{cursor:default; opacity:1; color:inherit;}
+  .explain{border-radius:12px; padding:12px 14px; margin:6px 0 14px; font-size:15.5px;}
+  .explain.good{background:var(--goodbg);}
+  .explain.bad{background:var(--badbg);}
+  .bigScore{font-size:52px; font-weight:900; text-align:center; margin:8px 0 0;}
+  .scoreSub{text-align:center; color:var(--muted); margin-bottom:12px;}
+  table{width:100%; border-collapse:collapse; font-size:15.5px;}
+  td,th{padding:8px 6px; border-bottom:1px solid var(--line); text-align:left;}
+  td.num,th.num{text-align:right; font-variant-numeric:tabular-nums;}
+  .weakBar{background:#e8e4d5; height:8px; border-radius:999px; overflow:hidden; min-width:70px;}
+  .weakBar > div{height:100%; background:var(--gold2);}
+  .reviewQ{border-top:1px solid var(--line); padding:12px 0;}
+  .reviewQ .verdict{font-weight:800;}
+  .reviewQ .verdict.ok{color:var(--good);}
+  .reviewQ .verdict.no{color:var(--bad);}
+  .timer{font-variant-numeric:tabular-nums; font-weight:800; font-size:18px;}
+  .timer.low{color:var(--bad);}
+  .navBtns{display:flex; gap:10px; margin-top:14px;}
+  .navBtns .btn{flex:1;}
+  .honest{font-size:13.5px; color:var(--muted); text-align:center; margin-top:18px;}
+  /* slide-over panel */
+  #panelBackdrop{position:fixed; inset:0; background:rgba(10,25,18,.45);
+    opacity:0; pointer-events:none; transition:opacity .2s; z-index:40;}
+  #panelBackdrop.open{opacity:1; pointer-events:auto;}
+  #panel{position:fixed; top:0; right:0; height:100dvh; width:min(360px,88vw);
+    background:var(--bg); z-index:41; transform:translateX(105%); transition:transform .25s;
+    overflow-y:auto; padding:18px 16px 30px; box-shadow:-4px 0 18px rgba(0,0,0,.2);}
+  #panel.open{transform:none;}
+  #panel h2{margin:18px 0 8px; font-size:19px;}
+  #panelClose{position:absolute; top:12px; right:12px; width:40px; height:40px;
+    border:0; border-radius:10px; background:#e8e4d5; font-size:18px; cursor:pointer;}
+  .profileRow{display:flex; gap:12px; align-items:center;}
+  .profileRow img{width:54px; height:54px; border-radius:50%;}
+  .avatarFallback{width:54px; height:54px; border-radius:50%; background:var(--green);
+    color:var(--gold); display:flex; align-items:center; justify-content:center;
+    font-size:26px; font-weight:900;}
+  .statGrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px;}
+  .stat .v{font-size:22px; font-weight:900;}
+  .stat .k{color:var(--muted); font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:.4px;}
+  .boardRow{display:flex; justify-content:space-between; padding:8px 2px; border-bottom:1px solid var(--line);}
+  .tabs{display:flex; gap:8px; margin-bottom:8px;}
+  body.telegram #familyFooter{display:none;}
+  .hidden{display:none !important;}
+  footer.family{margin-top:26px; background:var(--green); color:#cfe6d8;
+    border-radius:var(--radius); padding:16px;}
+  footer.family a{color:#ffe9a8; text-decoration:none;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Prep<span class="naija">Naija</span> 🎓</h1>
+  <p>Daily quiz · subject practice · timed mocks with projected UTME score</p>
+  <button id="menuBtn" aria-label="Menu">☰</button>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="screenHome">
+    <div class="card">
+      <div class="streakBar"><span class="flame">🔥</span><span id="streakText">Start your streak today</span></div>
+      <p class="muted" id="greetingText"></p>
+    </div>
+
+    <div class="card">
+      <h2>📅 Daily Quiz</h2>
+      <p class="muted">10 questions, mixed subjects — the same set for everyone today (UTC). Answer, learn from the explanation, climb the board.</p>
+      <p class="muted" id="dailyBestText"></p>
+      <button class="btn gold" id="dailyBtn">Play today's quiz</button>
+    </div>
+
+    <div class="card">
+      <h2>📚 Subject Practice</h2>
+      <p class="muted">Free, untimed, instant explanations. Pick a subject:</p>
+      <div class="subjectGrid" id="subjectGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>⏱️ Mock Exam</h2>
+      <p class="muted">Real exam conditions: timed, no feedback until the end, projected UTME score /400 and a weak-topic report.</p>
+      <p class="muted" id="passStatusText"></p>
+      <button class="btn" id="mockBtn">Set up a mock</button>
+    </div>
+
+    <p class="honest">Original practice questions in JAMB style — not official JAMB past papers, and PrepNaija is not affiliated with JAMB.</p>
+    <footer class="family" id="familyFooter">
+      <div style="font-weight:700;margin-bottom:6px;color:#fff;">More from Bangees</div>
+      <nav style="font-size:14.5px;line-height:2;" id="familyNav"></nav>
+    </footer>
+  </section>
+
+  <!-- PRACTICE SETUP -->
+  <section id="screenPracticeSetup" class="hidden">
+    <div class="card">
+      <h2 id="practiceTitle">Practice</h2>
+      <p class="muted">Choose a topic, or go mixed. 15 questions, instant explanations.</p>
+      <div class="chips" id="topicChips"></div>
+      <button class="btn gold" id="practiceStartBtn">Start practice</button>
+      <button class="btn ghost" data-home>← Back home</button>
+    </div>
+  </section>
+
+  <!-- MOCK SETUP -->
+  <section id="screenMockSetup" class="hidden">
+    <div class="card">
+      <h2>⏱️ Mock Exam</h2>
+      <p class="muted" id="mockPassNote"></p>
+      <h3>Free mini-mock</h3>
+      <p class="muted">20 questions, one subject, 20 minutes. Feel the real thing.</p>
+      <div class="chips" id="miniMockChips"></div>
+      <button class="btn ghost" id="miniMockBtn">Start free mini-mock</button>
+      <h3 style="margin-top:20px;">Full Mock — Mock Pass ⭐</h3>
+      <p class="muted">Use of English (60 questions, 60 min) + 3 subjects you choose (40 each, 40 min each) — just like UTME. Projected score /400, weak-topic report, full review.</p>
+      <p class="muted"><strong>Pick your 3 subjects:</strong></p>
+      <div class="chips" id="fullMockChips"></div>
+      <button class="btn gold" id="fullMockBtn">Start Full Mock</button>
+      <button class="btn ghost" data-home>← Back home</button>
+    </div>
+  </section>
+
+  <!-- RUNNER (daily / practice / mock) -->
+  <section id="screenRunner" class="hidden">
+    <div class="card">
+      <div class="qMeta">
+        <span id="runnerTitle">Quiz</span>
+        <span class="timer hidden" id="runnerTimer">0:00</span>
+        <span id="runnerCount">1 / 10</span>
+      </div>
+      <div class="progressWrap"><div class="progressBar" id="runnerProgress"></div></div>
+      <p class="muted" id="runnerTopic"></p>
+      <div class="passage hidden" id="runnerPassage"></div>
+      <div class="qText" id="runnerQuestion"></div>
+      <div id="runnerOptions"></div>
+      <div class="explain hidden" id="runnerExplain"></div>
+      <div class="navBtns">
+        <button class="btn ghost hidden" id="runnerPrevBtn">← Prev</button>
+        <button class="btn hidden" id="runnerNextBtn">Next →</button>
+        <button class="btn gold hidden" id="runnerFinishBtn">Finish</button>
+      </div>
+      <button class="btn ghost" id="runnerQuitBtn" style="margin-top:10px;">Quit</button>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="screenResults" class="hidden">
+    <div class="card">
+      <h2 id="resultsTitle" style="text-align:center;">Results</h2>
+      <div class="bigScore" id="resultsScore">0</div>
+      <div class="scoreSub" id="resultsSub"></div>
+      <p id="resultsNote" style="text-align:center;"></p>
+      <div id="resultsTables"></div>
+      <div id="resultsActions"></div>
+      <button class="btn ghost" data-home>← Back home</button>
+    </div>
+    <div class="card hidden" id="reviewCard">
+      <h2>📖 Review with explanations</h2>
+      <div id="reviewList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- SLIDE-OVER PANEL -->
+<div id="panelBackdrop"></div>
+<aside id="panel" aria-label="Menu">
+  <button id="panelClose" aria-label="Close menu">✕</button>
+  <h2 style="margin-top:0;">Profile</h2>
+  <div class="profileRow" id="profileRow"></div>
+  <div class="statGrid" id="profileStats"></div>
+
+  <h2>🏆 Daily Quiz leaderboard</h2>
+  <div class="tabs">
+    <button class="chip sel" id="boardTodayTab">Today</button>
+    <button class="chip" id="boardAllTab">All-time best</button>
+  </div>
+  <div id="boardList"><p class="muted">Loading…</p></div>
+
+  <h2>⭐ Shop</h2>
+  <div class="card" style="margin:0;">
+    <h3>Mock Pass — 50 ⭐</h3>
+    <p class="muted">Unlimited full timed mock exams for 30 days: English + your 3 subjects, projected UTME score /400, weak-topic report and full review. Daily quiz and subject practice stay free forever.</p>
+    <p class="muted" id="shopStatusText"></p>
+    <button class="btn gold" id="buyPassBtn">Buy Mock Pass — 50 ⭐</button>
+  </div>
+
+  <h2>How it works</h2>
+  <p class="muted">
+    • <strong>Daily Quiz</strong> — 10 mixed questions, same for everyone each day (UTC), with explanations and a leaderboard.<br>
+    • <strong>Subject Practice</strong> — free and untimed, instant feedback, weak-topic summary.<br>
+    • <strong>Mock Exam</strong> — timed like UTME, no feedback until the end. Free mini-mock for everyone; Full Mock needs the Mock Pass.<br>
+    • Questions are original, written in JAMB style — not official JAMB past papers. PrepNaija is not affiliated with JAMB.<br>
+    • Stars buy the Mock Pass only. No prizes, no paid entry to win anything.
+  </p>
+  <footer class="family" id="familyFooterPanel">
+    <div style="font-weight:700;margin-bottom:6px;color:#fff;">More from Bangees</div>
+    <nav style="font-size:14.5px;line-height:2;" id="familyNavPanel"></nav>
+  </footer>
+</aside>
+
+<script src="helpers.js"></script>
+<script src="questions-english.js"></script>
+<script src="questions-maths.js"></script>
+<script src="questions-biology.js"></script>
+<script src="questions-government.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
