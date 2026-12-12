@@ -31,7 +31,7 @@
     ["Certified Signee", "certified-signee"], ["Show Picker", "show-picker"],
     ["Beat Lab", "beat-lab"], ["Pipe Dash", "pipe-dash"], ["TrendLab", "trend-lab"],
     ["Bangees Services", "bangees-services"], ["USSD Naija", "ussd-naija"],
-    ["TONScope", "tonscope"], ["Orange Hunt", "orange-hunt-mini"]
+    ["TONScope", "tonscope"], ["Orange Hunt", "orange-hunt-mini"], ["PocketMind", "pocketmind"]
   ];
   var familyHtml = FAMILY.map(function (f) {
     return '<a href="https://iambangees.github.io/' + f[1] + '/">' + f[0] + "</a>";
