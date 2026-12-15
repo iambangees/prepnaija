@@ -9,6 +9,8 @@
 (function () {
   "use strict";
   var H = window.PrepHelpers;
+  var IC = window.PrepIcons;
+  var icon = function (n, sz) { return IC.icon(n, sz || 20); };
   var BANK = window.PrepQuestions || {};
   var $ = function (id) { return document.getElementById(id); };
   var LETTERS = ["A", "B", "C", "D"];
@@ -21,7 +23,7 @@
   var APP_URL = "https://iambangees.github.io/prepnaija/";
 
   /* ---------- family footer (hidden inside Telegram) ---------- */
-  var familyHtml = '<a href="https://iambangees.github.io/bangees-hub/" style="color:#cfe0ff;text-decoration:none;font-weight:600;">More projects by Bangees →</a>';
+  var familyHtml = '<a href="https://iambangees.github.io/bangees-hub/" style="color:#cfe0ff;text-decoration:none;font-weight:600;">More projects by Bangees ' + icon("arrowRight", 16) + '</a>';
   $("familyNav").innerHTML = familyHtml;
   $("familyNavPanel").innerHTML = familyHtml;
 
@@ -46,6 +48,21 @@
   function saveState() {
     try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
   }
+
+  /* ---------- accent theme (3 choices, saved on device) ---------- */
+  var THEMES = ["naija", "royal", "sunset"];
+  function applyTheme(t) {
+    if (THEMES.indexOf(t) < 0) t = "naija";
+    document.documentElement.setAttribute("data-theme", t);
+    state.theme = t;
+    document.querySelectorAll("[data-theme-pick]").forEach(function (b) {
+      b.classList.toggle("sel", b.getAttribute("data-theme-pick") === t);
+      b.setAttribute("aria-pressed", b.getAttribute("data-theme-pick") === t ? "true" : "false");
+    });
+  }
+  document.querySelectorAll("[data-theme-pick]").forEach(function (b) {
+    b.onclick = function () { applyTheme(b.getAttribute("data-theme-pick")); saveState(); };
+  });
 
   var ent = { mockPassUntil: 0, loaded: false };
   function passActive() { return ent.mockPassUntil > Date.now(); }
@@ -127,7 +144,7 @@
       var n = (BANK[s.key] || []).length;
       var best = state.subjectBest[s.key];
       return '<button class="subjectCard" data-subject="' + s.key + '">' +
-        '<div class="icon">' + s.icon + '</div>' +
+        '<div class="icon">' + icon(s.icon, 28) + '</div>' +
         '<div class="name">' + s.name + '</div>' +
         '<div class="meta">' + n + " questions" +
         (best ? " · best " + best.correct + "/" + best.total : "") +
@@ -139,8 +156,8 @@
     $("passStatusText").textContent = !inTelegram
       ? "Full Mock needs the Mock Pass (Telegram). The free mini-mock works right here."
       : passActive()
-        ? "🌟 Mock Pass active until " + new Date(ent.mockPassUntil).toDateString() + "."
-        : "Free mini-mock for everyone. Full Mock unlocks with the Mock Pass (50 ⭐ / 30 days).";
+        ? "Mock Pass active until " + new Date(ent.mockPassUntil).toDateString() + "."
+        : "Free mini-mock for everyone. Full Mock unlocks with the Mock Pass (50 Stars / 30 days).";
   }
 
   /* ---------- practice setup ---------- */
@@ -189,7 +206,7 @@
     var qs = H.dailySelection(BANK, day).map(function (p) {
       return normalize(p.q, p.subject);
     });
-    startRunner({ mode: "daily", title: "📅 Daily Quiz — " + day,
+    startRunner({ mode: "daily", title: "Daily Quiz — " + day,
       questions: qs, instant: true, day: day });
   };
 
@@ -200,8 +217,8 @@
     $("mockPassNote").textContent = !inTelegram
       ? "You're outside Telegram: the free mini-mock works here. Full Mock + Mock Pass need Telegram."
       : passActive()
-        ? "🌟 Mock Pass active until " + new Date(ent.mockPassUntil).toDateString() + " — full mocks unlocked."
-        : "Full Mock needs the Mock Pass (50 ⭐ for 30 days, in the ☰ shop).";
+        ? "Mock Pass active until " + new Date(ent.mockPassUntil).toDateString() + " — full mocks unlocked."
+        : "Full Mock needs the Mock Pass (50 Stars for 30 days, in the menu shop).";
     $("miniMockChips").innerHTML = H.SUBJECTS.map(function (s) {
       return '<button class="chip' + (s.key === miniSubject ? " sel" : "") +
         '" data-mini="' + s.key + '">' + s.name + "</button>";
@@ -242,7 +259,7 @@
   }
   $("miniMockBtn").onclick = function () {
     var papers = [{ subject: miniSubject, count: 20 }];
-    startRunner({ mode: "mock", title: "⏱️ Mini-mock — " + subjectName(miniSubject),
+    startRunner({ mode: "mock", title: "Mini-mock — " + subjectName(miniSubject),
       questions: mockQuestions(papers), instant: false,
       seconds: 20 * 60, papers: papers, full: false });
   };
@@ -257,7 +274,7 @@
     }
     var papers = [{ subject: "english", count: 60 }].concat(
       fullSubjects.map(function (k) { return { subject: k, count: 40 }; }));
-    startRunner({ mode: "mock", title: "⏱️ Full Mock Exam",
+    startRunner({ mode: "mock", title: "Full Mock Exam",
       questions: mockQuestions(papers), instant: false,
       seconds: 180 * 60, papers: papers, full: true });
   };
@@ -288,7 +305,7 @@
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
   function tickTimer() {
     var el = $("runnerTimer");
-    el.textContent = "⏱ " + H.formatClock(run.secondsLeft);
+    el.innerHTML = icon("timer", 18) + H.formatClock(run.secondsLeft);
     el.classList.toggle("low", run.secondsLeft <= 60);
   }
   function renderQuestion() {
@@ -309,9 +326,12 @@
         if (i === q.answer) cls += " right";
         else if (i === run.answers[run.idx]) cls += " wrong";
       } else if (run.answers[run.idx] === i) cls += " sel";
+      var mark = "";
+      if (locked && run.instant && i === q.answer) mark = '<span class="mark">' + icon("checkCircle", 22) + "</span>";
+      else if (locked && run.instant && i === run.answers[run.idx]) mark = '<span class="mark">' + icon("xCircle", 22) + "</span>";
       return '<button class="' + cls + '" data-opt="' + i + '"' +
         (locked && run.instant ? " disabled" : "") + '><span class="letter">' +
-        LETTERS[i] + ".</span>" + esc(opt) + "</button>";
+        LETTERS[i] + ".</span>" + esc(opt) + mark + "</button>";
     }).join("");
     document.querySelectorAll("[data-opt]").forEach(function (b) {
       b.onclick = function () { answerCurrent(parseInt(b.getAttribute("data-opt"), 10)); };
@@ -320,8 +340,9 @@
     if (locked && run.instant) {
       var right = run.answers[run.idx] === q.answer;
       ex.className = "explain " + (right ? "good" : "bad");
-      ex.innerHTML = "<strong>" + (right ? "✅ Correct!" : "❌ Not quite — answer is " +
-        LETTERS[q.answer] + ".") + "</strong> " + esc(q.why);
+      ex.innerHTML = icon(right ? "checkCircle" : "xCircle", 20) + "<strong>" +
+        (right ? "Correct!" : "Not quite — answer is " + LETTERS[q.answer] + ".") +
+        "</strong> " + esc(q.why);
     } else {
       ex.className = "explain hidden"; ex.innerHTML = "";
     }
@@ -329,7 +350,7 @@
     $("runnerPrevBtn").classList.toggle("hidden", run.instant || run.idx === 0);
     $("runnerNextBtn").classList.toggle("hidden", last);
     $("runnerNextBtn").disabled = run.instant && !locked;
-    $("runnerNextBtn").textContent = run.instant ? "Next →" : "Next →";
+    $("runnerNextBtn").innerHTML = "Next" + icon("arrowRight", 18);
     $("runnerFinishBtn").classList.toggle("hidden", !last);
     $("runnerFinishBtn").disabled = run.instant && !locked;
     $("runnerFinishBtn").textContent = run.mode === "mock" ? "Submit mock" : "See results";
@@ -357,7 +378,7 @@
   function weakTable(results) {
     var weak = H.weakTopics(results).slice(0, 6);
     if (!weak.length) return "";
-    return "<h3>🎯 Focus areas (weakest first)</h3><table>" +
+    return "<h3>" + icon("target", 19) + "Focus areas (weakest first)</h3><table>" +
       weak.map(function (t) {
         return "<tr><td>" + esc(t.topic) + '</td><td class="num">' + t.correct + "/" +
           t.total + '</td><td><div class="weakBar"><div style="width:' + t.pct +
@@ -372,7 +393,7 @@
         " · " + esc(q.topic) + '</div><div style="font-weight:650;">' +
         (i + 1) + ". " + esc(q.q) + '</div>' +
         '<div class="verdict ' + (ok ? "ok" : "no") + '">' +
-        (ok ? "✅ You got it" : "❌ " + (mine >= 0
+        (ok ? icon("checkCircle", 18) + " You got it" : icon("xCircle", 18) + " " + (mine >= 0
           ? "You chose " + LETTERS[mine] + " (" + esc(q.options[mine]) + ")"
           : "No answer")) + "</div>" +
         "<div>Correct: <strong>" + LETTERS[q.answer] + ". " + esc(q.options[q.answer]) +
@@ -390,15 +411,15 @@
     var title = "", score = "", sub = "", note = "", tables = "", actions = "";
 
     if (run.mode === "daily") {
-      title = "📅 Daily Quiz results";
+      title = "Daily Quiz results";
       score = correct + " / " + qs.length;
       sub = "today's set · " + run.day;
       if (state.bestDaily == null || correct > state.bestDaily) state.bestDaily = correct;
-      note = correct >= 8 ? "Sharp! 🔥" : correct >= 5
+      note = correct >= 8 ? "Sharp work — top of the class today." : correct >= 5
         ? "Good effort — read the explanations and tomorrow is yours."
         : "Every master was once a beginner. The explanations below are the real prize.";
       tables = weakTable(results);
-      actions = '<button class="btn gold" id="shareDailyBtn">Share my score</button>' +
+      actions = '<button class="btn gold" id="shareDailyBtn">' + icon("share", 19) + 'Share my score</button>' +
         '<p class="muted" id="dailySubmitNote" style="text-align:center;">' +
         (inTelegram ? "Submitting to the leaderboard…"
           : "Open PrepNaija in Telegram to put this score on the leaderboard.") + "</p>";
@@ -422,7 +443,7 @@
           total: idxs.length };
       });
       var proj = H.projectUTME(papers);
-      title = run.full ? "⏱️ Full Mock results" : "⏱️ Mini-mock results";
+      title = run.full ? "Full Mock results" : "Mini-mock results";
       score = proj.total + " / " + proj.max;
       sub = run.full ? "projected UTME score" : "projected paper score (scaled /100)";
       note = (timedOut ? "Time up! " : "") + (run.full
@@ -453,7 +474,7 @@
     show("screenResults");
 
     if (run.mode === "daily") {
-      var shareText = "🎓 PrepNaija Daily Quiz: I scored " + correct + "/" + qs.length +
+      var shareText = "PrepNaija Daily Quiz: I scored " + correct + "/" + qs.length +
         " today. Same questions for everyone — beat me: " + APP_URL;
       var sb = $("shareDailyBtn");
       if (sb) sb.onclick = function () {
@@ -473,7 +494,7 @@
             var el = $("dailySubmitNote");
             if (!el) return;
             el.textContent = r.status === 200 && r.body && r.body.ok
-              ? "🏆 You're #" + r.body.rank + " on today's board (best " + r.body.bestToday + ")."
+              ? "You're #" + r.body.rank + " on today's board (best " + r.body.bestToday + ")."
               : "Score couldn't be submitted right now — it still counts here.";
           })
           .catch(function () {
@@ -526,10 +547,10 @@
       "</div></div>";
     var streak = H.streakAlive(state.streak, H.todayKey());
     var stats = [
-      [streak + " 🔥", "Day streak"],
+      [streak + icon("flame", 20), "Day streak"],
       [state.bestDaily != null ? state.bestDaily + "/" + H.DAILY_COUNT : "—", "Best daily"],
       [state.bestMock != null ? state.bestMock + "/400" : "—", "Best mock projection"],
-      [passActive() ? "Active 🌟" : "Free", "Mock Pass"]
+      [passActive() ? "Active" + icon("starFill", 19).replace('class="ic"', 'class="ic starIc"') : "Free", "Mock Pass"]
     ];
     $("profileStats").innerHTML = stats.map(function (s) {
       return '<div class="stat"><div class="v">' + s[0] + '</div><div class="k">' + s[1] + "</div></div>";
@@ -552,13 +573,13 @@
       if (!rows.length) {
         $("boardList").innerHTML = '<p class="muted">' +
           (boardMode === "today"
-            ? "No scores yet today. Play the Daily Quiz and be first 🎓"
+            ? "No scores yet today. Play the Daily Quiz and be first."
             : "No scores yet. The board is waiting.") + "</p>";
         return;
       }
       $("boardList").innerHTML = rows.map(function (row, i) {
-        var medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1) + ".";
-        return '<div class="boardRow"><span>' + medal + " " + esc(row.name) +
+        var medal = '<span class="rank' + (i < 3 ? " r" + (i + 1) : "") + '">' + (i + 1) + "</span>";
+        return '<div class="boardRow"><span>' + medal + esc(row.name) +
           "</span><strong>" + row.score + " / " + H.DAILY_COUNT + "</strong></div>";
       }).join("");
     }).catch(function () {
@@ -576,14 +597,14 @@
       return;
     }
     if (passActive()) {
-      note.textContent = "🌟 Active until " + new Date(ent.mockPassUntil).toDateString() +
+      note.textContent = "Active until " + new Date(ent.mockPassUntil).toDateString() +
         ". Buying again extends it by 30 days.";
       btn.disabled = false;
-      btn.textContent = "Extend Mock Pass — 50 ⭐";
+      btn.innerHTML = icon("starFill", 19) + "Extend Mock Pass — 50 Stars";
     } else {
       note.textContent = ent.loaded ? "" : "Checking your pass status…";
       btn.disabled = false;
-      btn.textContent = "Buy Mock Pass — 50 ⭐";
+      btn.innerHTML = icon("starFill", 19) + "Buy Mock Pass — 50 Stars";
     }
   }
   function buyPass() {
@@ -611,7 +632,7 @@
       .then(function (ok) {
         renderShop(); renderHome();
         if (ok && wa.showAlert) {
-          wa.showAlert("🌟 Mock Pass active! Full mocks unlocked for 30 days. Go set one up.");
+          wa.showAlert("Mock Pass active! Full mocks unlocked for 30 days. Go set one up.");
         }
       })
       .catch(function (e) {
@@ -624,6 +645,8 @@
   $("buyPassBtn").onclick = buyPass;
 
   /* ---------- boot ---------- */
+  IC.hydrate(document);
+  applyTheme(state.theme || "naija");
   renderHome();
   renderShop();
   if (inTelegram) refreshEntitlements();

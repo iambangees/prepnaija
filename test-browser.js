@@ -75,6 +75,22 @@ const apiServer = http.createServer((req, res) => {
     cards.every((c) => /\d+ questions/.test(c)), cards.join(" | ").replace(/\n/g, " "));
   await page.screenshot({ path: path.join(__dirname, "test-screenshot-home.png") });
 
+  /* icon system: zero emoji UI, custom SVGs everywhere */
+  const iconScan = await page.evaluate(() => {
+    const EMOJI = /[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B50\u23F1]/u;
+    return {
+      emoji: EMOJI.test(document.body.innerText),
+      svgs: document.querySelectorAll("svg.ic").length,
+      subjectTiles: [...document.querySelectorAll(".subjectCard .icon svg.ic")].length,
+      flame: !!document.querySelector(".streakBar .flame svg.ic"),
+      menu: !!document.querySelector("#menuBtn svg.ic")
+    };
+  });
+  log("zero emoji in rendered UI", !iconScan.emoji);
+  log("custom SVG icons render (subjects, flame, menu)",
+    iconScan.svgs >= 15 && iconScan.subjectTiles === 4 && iconScan.flame && iconScan.menu,
+    JSON.stringify(iconScan));
+
   /* daily quiz: answer Q1, explanation shows */
   await page.click("#dailyBtn");
   await sleep(300);
@@ -89,6 +105,12 @@ const apiServer = http.createServer((req, res) => {
   });
   log("explanation shows after answering", explain.visible && explain.text.length > 20,
     explain.text.slice(0, 60));
+  const marks = await page.evaluate(() => ({
+    explainIcon: !!document.querySelector("#runnerExplain svg.ic"),
+    optMark: !!document.querySelector(".opt .mark svg.ic")
+  }));
+  log("answer check/x SVG marks render", marks.explainIcon && marks.optMark,
+    JSON.stringify(marks));
   await page.screenshot({ path: path.join(__dirname, "test-screenshot-explanation.png") });
 
   /* finish the daily */
@@ -171,6 +193,27 @@ const apiServer = http.createServer((req, res) => {
   log("shop Telegram-only state outside Telegram",
     shop.disabled && /Telegram/.test(shop.note), shop.btn);
   log("leaderboard loads from API", /Ada/.test(shop.board), shop.board.replace(/\n/g, " "));
+  const ranks = await page.evaluate(() =>
+    [...document.querySelectorAll("#boardList .rank")].map((r) => r.className + ":" + r.textContent));
+  log("leaderboard rank badges (no medal emoji)",
+    ranks.length === 2 && /r1:1/.test(ranks[0]) && /r2:2/.test(ranks[1]), ranks.join(" "));
+
+  /* theme picker: 3 accents, applies + persists */
+  await page.click('[data-theme-pick="royal"]');
+  await sleep(250);
+  const theme = await page.evaluate(() => ({
+    attr: document.documentElement.getAttribute("data-theme"),
+    saved: JSON.parse(localStorage.getItem("prepnaija-v1") || "{}").theme,
+    sel: document.querySelector('[data-theme-pick="royal"]').classList.contains("sel")
+  }));
+  log("royal theme applies + persists",
+    theme.attr === "royal" && theme.saved === "royal" && theme.sel, JSON.stringify(theme));
+  await page.screenshot({ path: path.join(__dirname, "test-screenshot-panel-royal.png") });
+  await page.click('[data-theme-pick="naija"]');
+  await sleep(200);
+  const backTheme = await page.evaluate(() =>
+    document.documentElement.getAttribute("data-theme"));
+  log("theme switches back to naija", backTheme === "naija", backTheme);
   await page.screenshot({ path: path.join(__dirname, "test-screenshot-shop.png") });
 
   log("zero console errors", errors.length === 0, errors.join(" | ").slice(0, 200));

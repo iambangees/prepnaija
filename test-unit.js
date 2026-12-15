@@ -103,5 +103,36 @@ ok("seeded shuffle deterministic",
   JSON.stringify(H.shuffled([1, 2, 3, 4, 5], H.mulberry32(7))) ===
   JSON.stringify(H.shuffled([1, 2, 3, 4, 5], H.mulberry32(7))));
 
+
+/* ---- icon registry + themes (zero emoji UI) ---- */
+const IC = require("./site/icons.js");
+const fs = require("fs");
+ok("icon registry >= 24 icons", Object.keys(IC.ICONS).length >= 24,
+  Object.keys(IC.ICONS).length + " icons");
+ok("every subject icon is a registered SVG name",
+  H.SUBJECTS.every((s) => !!IC.ICONS[s.icon]),
+  H.SUBJECTS.map((s) => s.icon).join(","));
+ok("subject icons unique",
+  new Set(H.SUBJECTS.map((s) => s.icon)).size === H.SUBJECTS.length);
+["flame", "trophy", "timer", "star", "starFill", "checkCircle", "xCircle",
+ "calendar", "gradCap", "target", "palette", "menu"].forEach((n) =>
+  ok("icon present: " + n, !!IC.ICONS[n]));
+const svg = IC.icon("flame", 22);
+ok("icon() renders svg system output",
+  svg.startsWith('<svg class="ic"') && svg.includes('viewBox="0 0 24 24"') &&
+  svg.includes('stroke-width="1.8"') && svg.includes('width="22"'));
+ok("icon() unknown name falls back", IC.icon("nope").includes("<svg"));
+const EMOJI = /[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B50\u23F1]/u;
+["site/index.html", "site/app.js", "site/helpers.js", "site/icons.js"].forEach((f) =>
+  ok("no emoji in " + f, !EMOJI.test(fs.readFileSync(f, "utf8"))));
+const html = fs.readFileSync("site/index.html", "utf8");
+ok("3 theme swatches in panel",
+  ["naija", "royal", "sunset"].every((t) => html.includes('data-theme-pick="' + t + '"')));
+ok("icons.js loaded before app.js",
+  html.indexOf('src="icons.js"') > -1 && html.indexOf('src="icons.js"') < html.indexOf('src="app.js"'));
+const sw = fs.readFileSync("site/sw.js", "utf8");
+ok("sw caches icons.js + bumped version",
+  sw.includes("./icons.js") && sw.includes("prepnaija-v5"));
+
 console.log("\n" + pass + "/" + (pass + fail) + " unit checks passed");
 process.exit(fail ? 1 : 0);

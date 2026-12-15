@@ -7,10 +7,10 @@
   "use strict";
 
   var SUBJECTS = [
-    { key: "english", name: "Use of English", icon: "📖" },
-    { key: "maths", name: "Mathematics", icon: "➗" },
-    { key: "biology", name: "Biology", icon: "🧬" },
-    { key: "government", name: "Government", icon: "🏛️" }
+    { key: "english", name: "Use of English", icon: "book" },
+    { key: "maths", name: "Mathematics", icon: "sigma" },
+    { key: "biology", name: "Biology", icon: "dna" },
+    { key: "government", name: "Government", icon: "landmark" }
   ];
 
   /* Stars shop — keep in sync with bot/worker.js SHOP (tests assert it). */

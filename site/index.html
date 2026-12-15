@@ -130,38 +130,116 @@
     td,th{padding:8px 4px;}
     .subjectCard{padding:14px 12px;}
   }
+
+  /* ---- icon system + themes + polish (v2) ---- */
+  .ic{display:inline-block; vertical-align:-.22em; flex:none;}
+  h1 .ic{color:var(--gold); vertical-align:-.12em;}
+  h2 .ic, h3 .ic{color:var(--green2); margin-right:7px;}
+  .btn .ic{margin-right:7px;}
+  .btn .ic:last-child{margin-right:0; margin-left:7px;}
+  #menuBtn{display:flex; align-items:center; justify-content:center; transition:background .18s, transform .18s;}
+  #menuBtn:hover{background:rgba(255,255,255,.24);}
+  #menuBtn:active{transform:scale(.94);}
+  #panelClose{display:flex; align-items:center; justify-content:center;}
+  .card{transition:box-shadow .2s, transform .2s;}
+  .btn{transition:filter .15s, transform .12s, box-shadow .2s; box-shadow:0 2px 8px rgba(11,61,46,.16);}
+  .btn:hover{filter:brightness(1.07);}
+  .btn:active{transform:scale(.985);}
+  .btn.ghost{box-shadow:none;}
+  .chip{transition:background .15s, color .15s, border-color .15s, transform .12s;}
+  .chip:active{transform:scale(.96);}
+  .subjectCard{transition:transform .16s, box-shadow .2s, border-color .2s;}
+  .subjectCard:hover{transform:translateY(-3px); border-color:var(--gold);
+    box-shadow:0 10px 22px rgba(11,61,46,.14);}
+  .subjectCard:active{transform:scale(.98);}
+  .subjectCard .icon{width:52px; height:52px; border-radius:15px; display:flex;
+    align-items:center; justify-content:center; color:#fff;
+    background:linear-gradient(140deg,var(--green2),var(--green));
+    box-shadow:0 6px 14px rgba(11,61,46,.28);}
+  .subjectCard[data-subject="english"] .icon{background:linear-gradient(140deg,#2563eb,#1e3a8a);}
+  .subjectCard[data-subject="maths"] .icon{background:linear-gradient(140deg,#d97706,#92400e);}
+  .subjectCard[data-subject="biology"] .icon{background:linear-gradient(140deg,#16a34a,#14532d);}
+  .subjectCard[data-subject="government"] .icon{background:linear-gradient(140deg,#7c3aed,#4c1d95);}
+  .streakBar .flame{color:#ea580c; display:flex; filter:drop-shadow(0 2px 5px rgba(234,88,12,.45));}
+  .progressBar{background:linear-gradient(90deg,var(--gold2),var(--gold)); transition:width .35s cubic-bezier(.4,0,.2,1);}
+  .opt{transition:border-color .15s, background .15s, transform .12s;}
+  .opt:not(:disabled):hover{border-color:var(--green2); transform:translateX(2px);}
+  .opt .mark{float:right; display:flex;}
+  .opt.right .mark{color:var(--good);}
+  .opt.wrong .mark{color:var(--bad);}
+  .explain{animation:riseIn .3s ease both;}
+  .explain .ic{margin-right:5px;}
+  .explain.good .ic{color:var(--good);}
+  .explain.bad .ic{color:var(--bad);}
+  @keyframes riseIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+  section:not(.hidden){animation:riseIn .28s ease both;}
+  .timer{display:inline-flex; align-items:center; gap:5px;}
+  .timer .ic{color:var(--green2);}
+  .timer.low .ic{color:var(--bad);}
+  .rank{display:inline-flex; align-items:center; justify-content:center; width:27px; height:27px;
+    border-radius:50%; font-size:13.5px; font-weight:900; margin-right:8px;
+    background:#eef2ec; color:var(--green); vertical-align:middle;}
+  .rank.r1{background:linear-gradient(140deg,#fde68a,#f2b705); color:#713f12; box-shadow:0 3px 8px rgba(242,183,5,.5);}
+  .rank.r2{background:linear-gradient(140deg,#f3f4f6,#cbd5e1); color:#334155;}
+  .rank.r3{background:linear-gradient(140deg,#fed7aa,#d97706); color:#7c2d12;}
+  .stat .v{display:flex; align-items:center; gap:6px;}
+  .stat .v .ic{color:#ea580c;}
+  .stat .v .ic.starIc{color:var(--gold2);}
+  .themeRow{display:flex; gap:10px; margin:6px 0 4px;}
+  .themeSwatch{flex:1; border:2px solid var(--line); background:var(--card); border-radius:14px;
+    padding:10px 8px; cursor:pointer; font:inherit; font-size:13.5px; font-weight:700; color:var(--ink);
+    display:flex; flex-direction:column; align-items:center; gap:7px; min-height:44px;
+    transition:border-color .15s, transform .12s;}
+  .themeSwatch:active{transform:scale(.96);}
+  .themeSwatch.sel{border-color:var(--green2); box-shadow:0 0 0 3px rgba(15,81,50,.16);}
+  .themeSwatch .dots{display:flex;}
+  .themeSwatch .dots span{width:20px; height:20px; border-radius:50%; border:2px solid #fff; margin-left:-6px;}
+  .themeSwatch .dots span:first-child{margin-left:0;}
+  :focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important; transition:none !important;}
+  }
+  /* ---- accent themes ---- */
+  html[data-theme="royal"]{
+    --green:#1e1b4b; --green2:#4338ca; --gold:#fbbf24; --gold2:#d97706;
+    --bg:#f4f4fb; --line:#dddaf0;
+  }
+  html[data-theme="sunset"]{
+    --green:#4a1030; --green2:#9d2248; --gold:#fb923c; --gold2:#ea580c;
+    --bg:#fdf6f0; --line:#f0ddcf;
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>Prep<span class="naija">Naija</span> 🎓</h1>
+  <h1>Prep<span class="naija">Naija</span> <span data-icon="gradCap" data-size="30"></span></h1>
   <p>Daily quiz · subject practice · timed mocks with projected UTME score</p>
-  <button id="menuBtn" aria-label="Menu">☰</button>
+  <button id="menuBtn" aria-label="Menu"><span data-icon="menu" data-size="24"></span></button>
 </header>
 
 <main>
   <!-- HOME -->
   <section id="screenHome">
     <div class="card">
-      <div class="streakBar"><span class="flame">🔥</span><span id="streakText">Start your streak today</span></div>
+      <div class="streakBar"><span class="flame"><span data-icon="flame" data-size="26"></span></span><span id="streakText">Start your streak today</span></div>
       <p class="muted" id="greetingText"></p>
     </div>
 
     <div class="card">
-      <h2>📅 Daily Quiz</h2>
+      <h2><span data-icon="calendar" data-size="22"></span>Daily Quiz</h2>
       <p class="muted">10 questions, mixed subjects — the same set for everyone today (UTC). Answer, learn from the explanation, climb the board.</p>
       <p class="muted" id="dailyBestText"></p>
       <button class="btn gold" id="dailyBtn">Play today's quiz</button>
     </div>
 
     <div class="card">
-      <h2>📚 Subject Practice</h2>
+      <h2><span data-icon="layers" data-size="22"></span>Subject Practice</h2>
       <p class="muted">Free, untimed, instant explanations. Pick a subject:</p>
       <div class="subjectGrid" id="subjectGrid"></div>
     </div>
 
     <div class="card">
-      <h2>⏱️ Mock Exam</h2>
+      <h2><span data-icon="timer" data-size="22"></span>Mock Exam</h2>
       <p class="muted">Real exam conditions: timed, no feedback until the end, projected UTME score /400 and a weak-topic report.</p>
       <p class="muted" id="passStatusText"></p>
       <button class="btn" id="mockBtn">Set up a mock</button>
@@ -180,25 +258,25 @@
       <p class="muted">Choose a topic, or go mixed. 15 questions, instant explanations.</p>
       <div class="chips" id="topicChips"></div>
       <button class="btn gold" id="practiceStartBtn">Start practice</button>
-      <button class="btn ghost" data-home>← Back home</button>
+      <button class="btn ghost" data-home><span data-icon="arrowLeft" data-size="18"></span>Back home</button>
     </div>
   </section>
 
   <!-- MOCK SETUP -->
   <section id="screenMockSetup" class="hidden">
     <div class="card">
-      <h2>⏱️ Mock Exam</h2>
+      <h2><span data-icon="timer" data-size="22"></span>Mock Exam</h2>
       <p class="muted" id="mockPassNote"></p>
       <h3>Free mini-mock</h3>
       <p class="muted">20 questions, one subject, 20 minutes. Feel the real thing.</p>
       <div class="chips" id="miniMockChips"></div>
       <button class="btn ghost" id="miniMockBtn">Start free mini-mock</button>
-      <h3 style="margin-top:20px;">Full Mock — Mock Pass ⭐</h3>
+      <h3 style="margin-top:20px;"><span data-icon="star" data-size="19"></span>Full Mock — Mock Pass</h3>
       <p class="muted">Use of English (60 questions, 60 min) + 3 subjects you choose (40 each, 40 min each) — just like UTME. Projected score /400, weak-topic report, full review.</p>
       <p class="muted"><strong>Pick your 3 subjects:</strong></p>
       <div class="chips" id="fullMockChips"></div>
       <button class="btn gold" id="fullMockBtn">Start Full Mock</button>
-      <button class="btn ghost" data-home>← Back home</button>
+      <button class="btn ghost" data-home><span data-icon="arrowLeft" data-size="18"></span>Back home</button>
     </div>
   </section>
 
@@ -207,7 +285,7 @@
     <div class="card">
       <div class="qMeta">
         <span id="runnerTitle">Quiz</span>
-        <span class="timer hidden" id="runnerTimer">0:00</span>
+        <span class="timer hidden" id="runnerTimer"></span>
         <span id="runnerCount">1 / 10</span>
       </div>
       <div class="progressWrap"><div class="progressBar" id="runnerProgress"></div></div>
@@ -217,8 +295,8 @@
       <div id="runnerOptions"></div>
       <div class="explain hidden" id="runnerExplain"></div>
       <div class="navBtns">
-        <button class="btn ghost hidden" id="runnerPrevBtn">← Prev</button>
-        <button class="btn hidden" id="runnerNextBtn">Next →</button>
+        <button class="btn ghost hidden" id="runnerPrevBtn"><span data-icon="arrowLeft" data-size="18"></span>Prev</button>
+        <button class="btn hidden" id="runnerNextBtn">Next<span data-icon="arrowRight" data-size="18"></span></button>
         <button class="btn gold hidden" id="runnerFinishBtn">Finish</button>
       </div>
       <button class="btn ghost" id="runnerQuitBtn" style="margin-top:10px;">Quit</button>
@@ -234,10 +312,10 @@
       <p id="resultsNote" style="text-align:center;"></p>
       <div id="resultsTables"></div>
       <div id="resultsActions"></div>
-      <button class="btn ghost" data-home>← Back home</button>
+      <button class="btn ghost" data-home><span data-icon="arrowLeft" data-size="18"></span>Back home</button>
     </div>
     <div class="card hidden" id="reviewCard">
-      <h2>📖 Review with explanations</h2>
+      <h2><span data-icon="book" data-size="22"></span>Review with explanations</h2>
       <div id="reviewList"></div>
     </div>
   </section>
@@ -246,24 +324,31 @@
 <!-- SLIDE-OVER PANEL -->
 <div id="panelBackdrop"></div>
 <aside id="panel" aria-label="Menu">
-  <button id="panelClose" aria-label="Close menu">✕</button>
+  <button id="panelClose" aria-label="Close menu"><span data-icon="x" data-size="20"></span></button>
   <h2 style="margin-top:0;">Profile</h2>
   <div class="profileRow" id="profileRow"></div>
   <div class="statGrid" id="profileStats"></div>
 
-  <h2>🏆 Daily Quiz leaderboard</h2>
+  <h2><span data-icon="trophy" data-size="22"></span>Daily Quiz leaderboard</h2>
   <div class="tabs">
     <button class="chip sel" id="boardTodayTab">Today</button>
     <button class="chip" id="boardAllTab">All-time best</button>
   </div>
   <div id="boardList"><p class="muted">Loading…</p></div>
 
-  <h2>⭐ Shop</h2>
+  <h2><span data-icon="star" data-size="22"></span>Shop</h2>
   <div class="card" style="margin:0;">
-    <h3>Mock Pass — 50 ⭐</h3>
+    <h3><span data-icon="starFill" data-size="18"></span>Mock Pass — 50 Stars</h3>
     <p class="muted">Unlimited full timed mock exams for 30 days: English + your 3 subjects, projected UTME score /400, weak-topic report and full review. Daily quiz and subject practice stay free forever.</p>
     <p class="muted" id="shopStatusText"></p>
-    <button class="btn gold" id="buyPassBtn">Buy Mock Pass — 50 ⭐</button>
+    <button class="btn gold" id="buyPassBtn">Buy Mock Pass — 50 Stars</button>
+  </div>
+
+    <h2><span data-icon="palette" data-size="22"></span>Appearance</h2>
+  <div class="themeRow" id="themeRow" role="group" aria-label="Colour theme">
+    <button class="themeSwatch" data-theme-pick="naija"><span class="dots"><span style="background:#0f5132"></span><span style="background:#f2b705"></span></span>Naija</button>
+    <button class="themeSwatch" data-theme-pick="royal"><span class="dots"><span style="background:#4338ca"></span><span style="background:#fbbf24"></span></span>Royal</button>
+    <button class="themeSwatch" data-theme-pick="sunset"><span class="dots"><span style="background:#9d2248"></span><span style="background:#fb923c"></span></span>Sunset</button>
   </div>
 
   <h2>How it works</h2>
@@ -279,6 +364,7 @@
   </footer>
 </aside>
 
+<script src="icons.js"></script>
 <script src="helpers.js"></script>
 <script src="questions-english.js"></script>
 <script src="questions-maths.js"></script>
