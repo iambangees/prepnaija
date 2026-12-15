@@ -1,8 +1,8 @@
 /* PrepNaija service worker — network-first so updates land immediately;
    cache is only an offline fallback. API calls (different origin) are
    never cached. */
-var CACHE = "prepnaija-v4";
-var CORE = ["./", "./index.html", "./app.js", "./helpers.js",
+var CACHE = "prepnaija-v5";
+var CORE = ["./", "./index.html", "./app.js", "./helpers.js", "./icons.js",
   "./questions-english.js", "./questions-maths.js", "./questions-biology.js",
   "./questions-government.js", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png"];
